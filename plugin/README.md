@@ -98,6 +98,7 @@ schedules its own check-ins. A gateway (`hermes gateway`) has to be running for 
 | `card_timeout` | `1h` | Re-ask after this; apply low-stakes cards after twice this. |
 | `stale_after` | `3d` | Stillness before a week goal gets a nudge. |
 | `max_items` | `5` | Most items in one message. |
+| `max_messages_per_day` | `4` | Most messages (pulse runs that said something) per local day; `0` is no cap. The rest stay due. |
 | `brief_at` | `08:00` | Local time of the daily brief. Empty turns it off. |
 
 Local times follow Hermes's `timezone` setting (or `HERMES_TIMEZONE`), else the machine's.

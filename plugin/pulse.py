@@ -24,7 +24,7 @@ try:
 except ImportError:  # loaded as a top-level module by the cron shim
     import store  # type: ignore[no-redef]
 
-DEFAULTS = {"quiet_hours": "", "card_timeout": "1h", "stale_after": "3d", "max_items": 5, "timezone": ""}
+DEFAULTS = {"quiet_hours": "", "card_timeout": "1h", "stale_after": "3d", "max_items": 5, "max_messages_per_day": 4, "timezone": ""}
 STAKES_REASON = {"money": "It involves money", "public": "It's public",
                  "irreversible": "It can't be undone"}
 
@@ -48,6 +48,14 @@ def in_quiet_hours(spec: str, at: datetime) -> bool:
     start, end = time.fromisoformat(start_s), time.fromisoformat(end_s)
     t = store.local(at).time()
     return start <= t < end if start < end else (t >= start or t < end)
+
+
+def messages_today(conn, at: datetime) -> int:
+    """Messages the pulse sent on `at`'s local day: one per pulse run that logged an event, however many items it held."""
+    day = store.local(at).date()
+    since = store.iso(at - timedelta(hours=36))
+    stamps = {r[0] for r in conn.execute("SELECT at FROM events WHERE kind LIKE 'pulse.%' AND at>=?", (since,))}
+    return sum(1 for s in stamps if store.local(store.parse_iso(s)).date() == day)
 
 
 def span(td: timedelta) -> str:
@@ -100,6 +108,9 @@ def run(data_dir: Path, at: datetime | None = None) -> str:
         store.log(conn, f"pulse.{kind}", goal_id, text, ref, at=at)
 
     try:
+        daily = int(cfg["max_messages_per_day"])
+        if daily > 0 and messages_today(conn, at) >= daily:
+            return ""  # deferred, not dropped: due items stay due and go out on the next day's first pulse
         # 1. Tap cards: decisions waiting on the person come first.
         for card in store.open_cards(conn):
             if len(out) >= cap:

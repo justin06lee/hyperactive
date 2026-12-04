@@ -272,3 +272,20 @@ def test_hermes_timezone_drives_local_times_and_quiet_hours(tmp_path):
         assert not pulse.in_quiet_hours(cfg["quiet_hours"], T0)  # noon NY
     finally:
         store.set_timezone("")
+
+
+def test_daily_message_cap_defers_without_dropping(tmp_path, db):
+    (tmp_path / "pulse.json").write_text('{"max_messages_per_day": 1}')
+    goal = store.add_goal(db, "Ship it", "week")
+    store.add_followup(db, goal, "first ping", "in 1m")
+    db.commit()
+    at = later(5)
+    assert "first ping" in pulse.run(tmp_path, at=at)
+    store.add_followup(db, goal, "second ping", "in 1m")
+    db.commit()
+    assert pulse.run(tmp_path, at=at + 10 * M) == ""  # past the cap: nothing sent
+    assert "second ping" in pulse.run(tmp_path, at=at + 26 * H)  # still due, so it goes out the next day
+    (tmp_path / "pulse.json").write_text('{"max_messages_per_day": 0}')
+    store.add_followup(db, goal, "third ping", "in 1m")
+    db.commit()
+    assert "third ping" in pulse.run(tmp_path, at=at + 27 * H)  # 0 turns the cap off

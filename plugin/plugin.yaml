@@ -25,4 +25,5 @@ config_schema:
   card_timeout: {type: str, default: "1h", description: "Tap cards are re-asked after this long, and low-stakes ones applied after twice this."}
   stale_after: {type: str, default: "3d", description: "A week goal with no movement for this long gets one nudge (quarter goals: 4x)."}
   brief_at: {type: str, default: "08:00", description: "Local time of the daily brief, an agent-mode cron job (one model call a day, skipped when there is nothing to brief). Empty turns it off."}
+  max_messages_per_day: {type: int, default: 4, description: "Most proactive messages (pulse runs that said something) per local day; 0 turns the cap off. Items past it stay due and go out the next day."}
   max_items: {type: int, default: 5, description: "Most items in one proactive message; the rest wait for the next pulse."}

@@ -101,6 +101,28 @@ def test_targeted_reply_picks_one_of_several_cards(loaded):
     assert "answers card 2" in ctx["context"]
 
 
+def test_a_bare_yes_goes_to_a_waiting_approval_not_to_a_card(loaded, monkeypatch):
+    manager, plugin = loaded
+    store = plugin.module.store
+    conn = plugin.module._db()
+    try:
+        store.add_card(conn, "Move gym to 7am?", "yes")
+        conn.execute("UPDATE cards SET asked_at=?", (store.iso(store.now()),))
+        conn.commit()
+    finally:
+        conn.close()
+    hook = dict(session_id="s", conversation_history=[], is_first_turn=False, model="m", platform="cli")
+    import tools.approval as approval
+    import tools.approval_context as approval_context
+    monkeypatch.setattr(approval_context, "get_current_session_key", lambda *a, **k: "agent:main:relay:dm:x")
+    monkeypatch.setattr(approval, "has_blocking_approval", lambda key: True)
+    results = [r for r in manager.invoke_hook("pre_llm_call", user_message="yes", **hook) if r]
+    assert not any("answers card" in r["context"] for r in results)  # the approval owns the yes; the card stays open
+    monkeypatch.setattr(approval, "has_blocking_approval", lambda key: False)
+    [ctx] = [r for r in manager.invoke_hook("pre_llm_call", user_message="yes", **hook) if r]
+    assert "answers card 1" in ctx["context"]  # nothing waiting: the card takes it as before
+
+
 def test_job_specs_pulse_and_brief():
     import importlib.util, sys
     spec = importlib.util.spec_from_file_location("hyperactive_under_test", PLUGIN / "__init__.py",
