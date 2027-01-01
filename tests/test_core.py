@@ -274,6 +274,14 @@ def test_hermes_timezone_drives_local_times_and_quiet_hours(tmp_path):
         store.set_timezone("")
 
 
+def test_dates_render_without_zero_padding_on_every_platform():
+    # %-d is a glibc/BSD extension; Windows strftime raises ValueError on it.
+    far = T0 + timedelta(days=28)  # Dec 5
+    local = store.local(far)
+    assert store.local_time(far, at=T0) == f"{local:%b} {local.day} {local:%H:%M}"
+    assert f"{local:%b} {local.day}, " in pulse._render("Brief", far, [("Goals", ["- one"])])
+
+
 def test_daily_message_cap_defers_without_dropping(tmp_path, db):
     (tmp_path / "pulse.json").write_text('{"max_messages_per_day": 1}')
     goal = store.add_goal(db, "Ship it", "week")
