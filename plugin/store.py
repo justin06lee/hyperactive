@@ -209,7 +209,7 @@ def local_time(ts: str | datetime, *, at: datetime | None = None) -> str:
         return dt.strftime("%H:%M")
     if abs((dt.date() - ref.date()).days) < 7:
         return dt.strftime("%a %H:%M")
-    return dt.strftime("%b %-d %H:%M")
+    return f"{dt:%b} {dt.day} {dt:%H:%M}"  # not %-d: Windows strftime rejects it
 
 
 def connect(path: Path | str) -> sqlite3.Connection:

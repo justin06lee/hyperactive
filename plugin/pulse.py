@@ -334,7 +334,8 @@ def _render(title: str, at: datetime, sections) -> str:
     if not any(lines for _, lines in sections):
         return ""
     body = [f"{name}:\n" + "\n".join(lines) for name, lines in sections if lines]
-    return f"{title} for {store.local(at).strftime('%A %b %-d, %H:%M')}\n\n" + "\n\n".join(body)
+    when = store.local(at)
+    return f"{title} for {when:%A %b} {when.day}, {when:%H:%M}\n\n" + "\n\n".join(body)
 
 
 def brief(data_dir: Path, at: datetime | None = None) -> str:
