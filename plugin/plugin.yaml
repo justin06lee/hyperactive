@@ -1,5 +1,5 @@
 name: hyperactive
-version: 0.4.1
+version: 0.4.2
 manifest_version: 2
 api_version: 1
 description: "Hermes, but it texts you first, and has hands. Keeps your goals (life > year > quarter > week), promises both ways, decisions, tasks, people, notes, a light calendar and a layered memory that fades unless it stays useful; speaks on its own schedule (morning brief, evening and weekly reviews, check-ins, reminders, decision reviews, birthday and stay-in-touch nudges, tap cards that settle small things but never money, public or irreversible ones); runs long jobs in the background and wakes itself when they end; and acts on your other computers over plain SSH (shell, files, screenshots, mouse, keyboard, clipboard, AppleScript) with your approval for every action by default. Every message names the goal it serves."
